@@ -1,36 +1,18 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-
-const people = [
-  [1, 'Avery Vale', 'AV'],
-  [2, 'Maya Solen', 'MS'],
-  [3, 'Noah Arden', 'NA'],
-  [4, 'Sana Wren', 'SW'],
-];
+import {
+  findAssignment, insertAssignment, insertPerson, listAssignments, listPeople,
+  people, schema, updateSubmission,
+} from './queries.mjs';
 
 export function openStore(path, { demo = false } = {}) {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path, { timeout: 2500 });
 
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS assignees (
-      id INTEGER PRIMARY KEY,
-      name TEXT NOT NULL,
-      initials TEXT NOT NULL
-    ) STRICT;
-    CREATE TABLE IF NOT EXISTS assignments (
-      id INTEGER PRIMARY KEY,
-      title TEXT NOT NULL,
-      assignee_id INTEGER NOT NULL REFERENCES assignees(id),
-      assigned_at TEXT NOT NULL,
-      submission_url TEXT,
-      submitted_at TEXT,
-      CHECK ((submission_url IS NULL) = (submitted_at IS NULL))
-    ) STRICT;
-  `);
+  db.exec(schema.join(';'));
 
-  const seedPerson = db.prepare('INSERT OR IGNORE INTO assignees VALUES (?, ?, ?)');
+  const seedPerson = db.prepare(insertPerson);
   db.exec('BEGIN IMMEDIATE');
   try {
     for (const person of people) seedPerson.run(...person);
@@ -49,21 +31,11 @@ export function openStore(path, { demo = false } = {}) {
     throw error;
   }
 
-  const assignmentRows = `
-    SELECT a.id, a.title, a.assignee_id AS assigneeId, p.name AS assigneeName,
-      p.initials, a.assigned_at AS assignedAt, a.submission_url AS submissionUrl,
-      a.submitted_at AS submittedAt
-    FROM assignments AS a
-    JOIN assignees AS p ON p.id = a.assignee_id
-  `;
-  const list = db.prepare(assignmentRows + ' ORDER BY a.id DESC');
-  const find = db.prepare(assignmentRows + ' WHERE a.id = ?');
-  const assignees = db.prepare('SELECT id, name, initials FROM assignees ORDER BY name');
-  const insert = db.prepare('INSERT INTO assignments (title, assignee_id, assigned_at) VALUES (?, ?, ?)');
-  const save = db.prepare(`
-    UPDATE assignments SET submission_url = ?, submitted_at = ?
-    WHERE id = ? AND submission_url IS NOT ?
-  `);
+  const list = db.prepare(listAssignments);
+  const find = db.prepare(findAssignment);
+  const assignees = db.prepare(listPeople);
+  const insert = db.prepare(insertAssignment);
+  const save = db.prepare(updateSubmission);
 
   return {
     assignees: () => assignees.all(),

@@ -15,6 +15,14 @@ Open <http://127.0.0.1:3000>. The first run starts with an empty assignment list
 
 Set `PORT` to use another port or `ASSESSMENT_DB` to use a different SQLite file. The server accepts connections from the local machine.
 
+## Deploy to Vercel
+
+1. Run `npx vercel login` and `npx vercel link` from this folder to select the project. You can also import the GitHub repository from the Vercel dashboard. The repo's `vercel.json` configures the Vite build and API routes.
+2. Connect a [private Vercel Blob store](https://vercel.com/docs/vercel-blob/private-storage) to the project. From a linked workspace, run `npx vercel blob create-store fs-033-assessment-tracker-db --access private --environment production --yes` to create one. Vercel adds `BLOB_READ_WRITE_TOKEN` to the selected environment.
+3. Run `npx vercel deploy --prod` to build and publish the site. Check that you can create an assignment, save a submission link, and reload the page.
+
+The deployed API saves the SQLite database in the private Blob store. A new store starts with four fictional assignees and an empty assignment list. Everyone who can access the deployment shares its workspace, so use fictional data in a public demo.
+
 ## How it works
 
 - `frontend/` contains the React screens and forms. Vite creates the browser bundle during startup.

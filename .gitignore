@@ -4,3 +4,5 @@
 /.playwright-mcp/
 *.log
 .env
+.env.*
+/.vercel/

@@ -1,0 +1,8 @@
+*.docx
+*.log
+.env
+.env.*
+.playwright-mcp/
+data/
+frontend/dist/
+node_modules/

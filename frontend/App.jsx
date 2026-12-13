@@ -98,7 +98,7 @@ function AssignmentList({ phase, assignments, onOpen, onRetry }) {
     content = (
       <div className="list-state">
         <h3>Could not load the workspace</h3>
-        <p>Check that the local server is running and try again.</p>
+        <p>Try again in a moment.</p>
         <button type="button" className="secondary" onClick={onRetry}>Retry</button>
       </div>
     );
@@ -204,9 +204,6 @@ export default function App() {
       <header className="masthead">
         <div className="page masthead-inner">
           <a className="brand" href="/">Assessment Tracker</a>
-          <span className="demo-note">
-            <span aria-hidden="true" /> Simulation workspace
-          </span>
         </div>
       </header>
 
